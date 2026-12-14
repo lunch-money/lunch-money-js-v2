@@ -19,7 +19,7 @@ export interface paths {
          *     [/me/account/settings](#tag/me/GET/me/account/settings) for account-wide
          *     preferences, and
          *     [/me/user/account/settings](#tag/me/GET/me/user/account/settings) for
-         *     preferences specific to the current user and budgeting account.
+         *     preferences specific to the current user and budget account.
          *     Properties such as `primary_currency` and `budget_name` remain on this
          *     response for backwards compatibility.
          */
@@ -41,12 +41,12 @@ export interface paths {
         };
         /**
          * Get account settings
-         * @description Returns settings for the current budgeting account. These settings apply regardless of which user is accessing the account.
+         * @description Returns settings for the current budget account. These settings apply regardless of which user is accessing the account.
          */
         get: operations["getAccountSettings"];
         /**
          * Update account settings
-         * @description Updates account-level settings for the budgeting account
+         * @description Updates account-level settings for the budget account
          *     associated with the authorized API token. Submit the full response from
          *     `GET /me/account/settings` with one or more properties changed, or
          *     provide only the properties to update. The request body must include at
@@ -69,7 +69,7 @@ export interface paths {
         };
         /**
          * Get user settings
-         * @description Returns display and formatting preferences for the authorized user. These settings apply across every budgeting account the user owns or collaborates on.
+         * @description Returns display and formatting preferences for the authorized user. These settings apply across every budget account the user owns or collaborates on.
          */
         get: operations["getUserSettings"];
         /**
@@ -100,13 +100,13 @@ export interface paths {
         };
         /**
          * Get user account settings
-         * @description Returns settings specific to the authorized user within the current budgeting account. These settings do not affect other users or the authorized user's settings in other budgeting accounts.
+         * @description Returns settings specific to the authorized user within the current budget account. These settings do not affect other users or the authorized user's settings in other budget accounts.
          */
         get: operations["getUserAccountSettings"];
         /**
          * Update user account settings
          * @description Updates settings specific to the authorized user within the current
-         *     budgeting account. Submit the full response from
+         *     budget account. Submit the full response from
          *     `GET /me/user/account/settings` with one or more properties changed, or
          *     provide only the properties to update. The request body must include at
          *     least one property.
@@ -633,7 +633,8 @@ export interface paths {
          *     You may submit complete transaction objects from the response returned by a `GET /transactions` in the request body for each transaction, however only certain properties can be updated using this API. The following system set properties are accepted in the request body, but their values will be ignored: `id`, `to_base`, `is_pending`, `created_at`, `updated_at`, `source`, and `plaid_metadata`.<br><br>
          *     Transactions that have been previously split or grouped may not be modified by this endpoint. Therefore the `is_split_parent`, `split_parent_id`, `is_group_parent`, `group_parent_id`, and `children` properties are also ignored when provided in the request body.<br><br>
          *     Each transaction in the array **must** include an `id` property to identify which transaction to update, along with at least one other property to be updated. For example, a transaction object that contains only an `id` and `category_id` property is valid.<br><br>
-         *     The request can include between 1 and 500 transactions to update in a single call.
+         *     The request can include between 1 and 500 transactions to update in a single call.<br><br>
+         *     **Rules and review status.** After the update is saved, any of the account's rules that are set to run on update are evaluated against each updated transaction in the request. A matching rule can change the category, payee, notes, tags or review status, or split or delete the transaction, and its changes are applied after, and can override, the values in your request, including `status`. The response reflects the final state. This endpoint does not create rules, and it does not apply the `auto_review_transaction_on_update` or `auto_create_category_rules` preferences. Omitting `status` leaves it unchanged unless a rule changes it. There is currently no request option to skip or create rules, and this endpoint takes no query parameters.
          */
         put: operations["updateTransactions"];
         /**
@@ -680,7 +681,8 @@ export interface paths {
          * @description Modifies the properties of an existing transaction.<br><br>
          *     You may submit the response from a `GET /transactions/{id}` as the request body, however only certain properties can be updated using this API. The following system set properties are accepted in the request body but their values will be ignored: `id`, `to_base`, `is_pending`, `created_at`, `updated_at`, `source`, and `plaid_metadata`.<br><br>
          *     Transactions that have been previously split or grouped may not be modified by this endpoint. Therefore the `is_split_parent`, `split_parent_id`, `is_group_parent`, `group_parent_id`, and `children` properties are also ignored when provided in the request body.<br><br>
-         *     It is also possible to provide only the properties to be updated in the request body, as long as the request includes at least one of the properties that is not listed above. For example a request body that contains only an `category_id` attribute is valid.
+         *     It is also possible to provide only the properties to be updated in the request body, as long as the request includes at least one of the properties that is not listed above. For example a request body that contains only an `category_id` attribute is valid.<br><br>
+         *     **Rules and review status.** After the update is saved, any of the account's rules that are set to run on update are evaluated against the updated transaction. A matching rule can change the category, payee, notes, tags or review status, or split or delete the transaction, and its changes are applied after, and can override, the values in your request, including `status`. The response reflects the final state. This endpoint does not create rules, and it does not apply the `auto_review_transaction_on_update` or `auto_create_category_rules` preferences. Omitting `status` leaves it unchanged unless a rule changes it. There is currently no request option to skip or create rules. The only query parameter is `update_balance`.
          */
         put: operations["updateTransaction"];
         post?: never;
@@ -984,12 +986,12 @@ export interface components {
             id: number;
             /**
              * Format: int64
-             * @description Unique ID for the current budgeting account
+             * @description Unique ID for the current budget account
              */
             account_id: number;
-            /** @description Name of the current budgeting account.<p> Also available as `display_name` on [/me/account/settings](#tag/me/GET/me/account/settings), which is the preferred endpoint for reading and updating account settings. */
+            /** @description Name of the current budget account.<p> Also available as `display_name` on [/me/account/settings](#tag/me/GET/me/account/settings), which is the preferred endpoint for reading and updating account settings. */
             budget_name: string;
-            /** @description Primary currency for the current budgeting account.<p> Also available on [/me/account/settings](#tag/me/GET/me/account/settings), which is the preferred endpoint for reading and updating account settings. */
+            /** @description Primary currency for the current budget account.<p> Also available on [/me/account/settings](#tag/me/GET/me/account/settings), which is the preferred endpoint for reading and updating account settings. */
             primary_currency: components["schemas"]["currencyEnum"];
             /** @description Label assigned by the user to the API key being used. Returns null if no label is set */
             api_key_label: string | null;
@@ -1363,16 +1365,6 @@ export interface components {
              */
             name: string;
             /**
-             * @description Display name for the manual crypto asset. If omitted or `null`, clients may derive one from `institution_name` + `name`.
-             * @example Cold Storage
-             */
-            display_name?: string | null;
-            /**
-             * @description Institution or wallet provider display name. If omitted or `null`, no institution name is set.
-             * @example Ledger
-             */
-            institution_name?: string | null;
-            /**
              * @description Numeric value of the balance, up to 18 decimal places
              * @example 0.523400000000000000
              */
@@ -1382,6 +1374,16 @@ export interface components {
              * @example btc
              */
             symbol: string;
+            /**
+             * @description Display name for the manual crypto asset. If omitted or `null`, clients may derive one from `institution_name` + `name`.
+             * @example Cold Storage
+             */
+            display_name?: string | null;
+            /**
+             * @description Institution or wallet provider display name. If omitted or `null`, no institution name is set.
+             * @example Ledger
+             */
+            institution_name?: string | null;
         };
         /** @description Update a manual crypto balance. System-defined properties are accepted when resubmitting a `GET /crypto/manual/{id}` response body. */
         updateCryptoManualRequestObject: {
@@ -1458,9 +1460,9 @@ export interface components {
             to_base: number;
             /**
              * Format: date-time
-             * @description Date balance was last updated in ISO 8601 extended format, can be in date or date-time format
+             * @description Date/time the balance was last updated in ISO 8601 extended format. `null` when no balance date is available.
              */
-            balance_as_of: string;
+            balance_as_of: string | null;
             /**
              * @description The status of the account
              * @enum {string}
@@ -1473,10 +1475,6 @@ export interface components {
             closed_on: string | null;
             /** @description An optional external_id that may be set or updated via the API */
             external_id: string | null;
-            /** @description User defined JSON data that can be set or cleared via the API */
-            custom_metadata?: {
-                [key: string]: unknown;
-            } | null;
             /**
              * @description If true, this account will not show up as an option for assignment when creating transactions manually
              * @default false
@@ -1494,6 +1492,10 @@ export interface components {
              * @description Date/time the account was last updated in ISO 8601 extended format
              */
             updated_at: string;
+            /** @description User defined JSON data that can be set or cleared via the API */
+            custom_metadata?: {
+                [key: string]: unknown;
+            } | null;
         };
         createManualAccountRequestObject: {
             /**
@@ -1501,28 +1503,28 @@ export interface components {
              * @example My Savings Account
              */
             name: string;
+            /** @description The type of manual account */
+            type: components["schemas"]["accountTypeEnum"];
+            /**
+             * @description Numeric value of the current balance, up to four decimal places, of the account as a number or string. Do not include any special characters aside from a decimal point.
+             * @example 195.50
+             */
+            balance: number | string;
             /**
              * @description Name of the institution holding the manual account. If omitted or `null`, no institution name is set.
              * @example Bank of the West
              */
             institution_name?: string | null;
             /**
-             * @description Display name of the manual account. If omitted or `null`, it is derived from `institution_name` and `name`. An explicitly set display name must be unique for the budgeting account.
+             * @description Display name of the manual account. If omitted or `null`, it is derived from `institution_name` and `name`. An explicitly set display name must be unique for the budget account.
              * @example Savings
              */
             display_name?: string | null;
-            /** @description The type of manual account */
-            type: components["schemas"]["accountTypeEnum"];
             /**
              * @description Manual account subtype. If omitted or `null`, no subtype is set. Examples include retirement, checking, savings, and prepaid credit card.
              * @example prepaid credit card
              */
             subtype?: string | null;
-            /**
-             * @description Numeric value of the current balance, up to four decimal places, of the account as a number or string. Do not include any special characters aside from a decimal point.
-             * @example 195.50
-             */
-            balance: number | string;
             /**
              * @description Date/time the balance of the manual account was last updated in ISO 8601 extended format
              * @example 2024-09-15
@@ -1845,12 +1847,7 @@ export interface components {
             balance_history: components["schemas"]["balanceHistoryAccountObject"][];
         };
         /** @description A single monthly balance entry to upsert. Request bodies use this shape. Responses return `type: historical` entries instead. */
-        balanceHistoryUpdateItemObject: {
-            /**
-             * Format: int32
-             * @description System-defined balance history entry id. Ignored if set.
-             */
-            id?: number;
+        balanceHistoryUpdateItemRequestObject: {
             /**
              * @description Calendar month to upsert, in YYYY-MM format. Must be a past month. The current month cannot be written through PUT endpoints.
              * @example 2026-06
@@ -1858,6 +1855,11 @@ export interface components {
             month: string;
             /** @description Numeric value of the historical balance, up to four decimal places, as a number or string. For manual and Plaid accounts this is in the account currency. For crypto and deleted accounts this is in the user's primary currency. Do not include any special characters aside from a decimal point. */
             balance: number | string;
+            /**
+             * Format: int32
+             * @description System-defined balance history entry id. Ignored if set.
+             */
+            id?: number;
             /** @description Optional for crypto balances. If set, it must match the account's symbol. Tolerated for deleted-account balances. Do not provide this for manual or Plaid balances. On the synced crypto path endpoint, if provided it must match the `symbol` path parameter. */
             symbol?: string | null;
             /** @description Optional crypto quantity for crypto_manual, crypto_synced, and deleted balances. Do not provide this for manual or Plaid balances. */
@@ -1872,7 +1874,7 @@ export interface components {
         };
         upsertBalanceHistoryRequestObject: {
             /** @description One or more monthly balance history entries to upsert. Each entry uses `month` (YYYY-MM) and `balance`. Do not include response-only fields such as `type`. PUT responses return only the `type: historical` entries modified by the request. */
-            balances: components["schemas"]["balanceHistoryUpdateItemObject"][];
+            balances: components["schemas"]["balanceHistoryUpdateItemRequestObject"][];
         };
         updateBalanceHistoryDetailsRequestObject: {
             /** @description New archived account name for the deleted account source */
@@ -2446,7 +2448,7 @@ export interface components {
             /**
              * @description Status of the transaction, may be one of:
              *     - `reviewed`: User has reviewed the transaction, or it was automatically marked as reviewed due to reviewed recurring_item logic
-             *     - `unreviewed`: User has not reviewed the transaction and it does not match any reviewed recurring_items.
+             *     - `unreviewed`: User has not reviewed the transaction and it does not match any reviewed recurring_items. A rule that runs on update can override the supplied value. See the descriptions for [PUT /transactions/{id}](#tag/transactions/PUT/transactions/{id}) and [PUT /transactions](#tag/transactions-(bulk)/PUT/transactions).
              * @enum {string}
              */
             status?: "reviewed" | "unreviewed";
@@ -2567,85 +2569,6 @@ export interface components {
              */
             created_at?: string;
         };
-        /**
-         * budget object
-         * @description A budget object represents a budgeted amount for a specific category and budget period. Each budget entry is tied to a specific time period defined by its `start_date`. The budget object includes information about the budget amount, currency, period settings, and how future periods will be automatically calculated.
-         */
-        budgetObject: {
-            /**
-             * Format: int64
-             * @description System-created unique identifier for the budget entry.
-             */
-            id: number;
-            /**
-             * Format: int32
-             * @description The ID of the category this budget applies to.
-             */
-            category_id: number;
-            /**
-             * Format: double
-             * @description The budgeted amount for this period.
-             */
-            amount: number;
-            /** @description The currency of the budgeted amount in ISO 4217 format. */
-            currency: components["schemas"]["currencyEnum"];
-            /**
-             * Format: date
-             * @description The start date of the budget period in ISO 8601 format (YYYY-MM-DD). This represents the beginning of the period for which this budget applies.
-             */
-            start_date: string;
-            /**
-             * Format: date
-             * @description The calculated start date of the next budget period based on the category's period settings (granularity, quantity, and anchor_date). This is useful for determining when the next budget period begins.
-             */
-            readonly next_start_date: string;
-            /** @description Optional notes associated with this budget period. */
-            notes?: string | null;
-            /**
-             * @description The budget preset type that determines how future periods will be automatically calculated. `nothing` means no automatic calculation (budgets must be set manually for each period). `fixed` uses a fixed amount for all future periods. `spend` uses the previous period's spending amount. `budget` uses the previous period's budgeted amount.
-             * @enum {string}
-             */
-            readonly auto_budget_type: "nothing" | "fixed" | "spend" | "budget";
-            /**
-             * Format: double
-             * @description If `auto_budget_type` is `fixed`, this is the fixed amount that will be used for future periods.
-             */
-            readonly auto_budget_amount?: number | null;
-            /** @description If `auto_budget_type` is `fixed`, this is the currency of the fixed amount. */
-            readonly auto_budget_currency?: components["schemas"]["currencyEnum"] | null;
-            /**
-             * @description The rollover setting for this category. `same category` means unspent funds roll over to the next period for this category. `available funds` means unspent funds are added to the available funds pool. `null` means rollover is disabled.
-             * @enum {string|null}
-             */
-            readonly rollover_option?: "same category" | "available funds" | null;
-            /**
-             * @description The granularity of the budget period (e.g., monthly, weekly, twice a month). This is determined by the category's custom budget settings or the account's default budget period settings.
-             * @enum {string}
-             */
-            readonly granularity: "month" | "week" | "twice a month";
-            /**
-             * Format: int32
-             * @description The quantity of granularity units that make up each budget period. For example, if granularity is `week` and quantity is `2`, each budget period is 2 weeks.
-             */
-            readonly quantity: number;
-            /** @description Whether the category is a category group. Category groups can have their own budgets that apply to all subcategories, or subcategories can have individual budgets. */
-            readonly is_group: boolean;
-            /**
-             * Format: int32
-             * @description If this budget is for a subcategory, this is the ID of the parent category group. `null` if this is not a subcategory.
-             */
-            readonly group_id?: number | null;
-            /**
-             * Format: date-time
-             * @description The date and time when this budget entry was created (in ISO 8601 extended format).
-             */
-            created_at: string;
-            /**
-             * Format: date-time
-             * @description The date and time when this budget entry was last updated (in ISO 8601 extended format).
-             */
-            updated_at: string;
-        };
         upsertBudgetRequestObject: {
             /**
              * Format: date
@@ -2689,7 +2612,7 @@ export interface components {
         };
         /**
          * budget settings object
-         * @description Budget period and display settings for the current budgeting account.
+         * @description Budget period and display settings for the current budget account.
          */
         budgetSettingsResponseObject: {
             /**
@@ -2761,14 +2684,14 @@ export interface components {
         localeEnum: "sq-AL" | "be-BY" | "bg-BG" | "ca-ES" | "zh-CN" | "zh-HK" | "zh-TW" | "hr-HR" | "cs-CZ" | "da-DK" | "nl-BE" | "nl-NL" | "en-AU" | "en-CA" | "en-IN" | "en-IE" | "en-MT" | "en-NZ" | "en-PH" | "en-SG" | "en-ZA" | "en-GB" | "en-US" | "et-EE" | "fi-FI" | "fr-BE" | "fr-CA" | "fr-FR" | "fr-LU" | "fr-CH" | "de-AT" | "de-DE" | "de-LU" | "de-CH" | "el-CY" | "el-GR" | "iw-IL" | "hi-IN" | "hu-HU" | "is-IS" | "in-ID" | "ga-IE" | "it-IT" | "it-CH" | "ja-JP" | "ko-KR" | "lv-LV" | "lt-LT" | "mk-MK" | "ms-MY" | "mt-MT" | "no-NO" | "pl-PL" | "pt-BR" | "pt-PT" | "ro-RO" | "ru-RU" | "sk-SK" | "sl-SI" | "es-AR" | "es-BO" | "es-CL" | "es-CO" | "es-CR" | "es-DO" | "es-EC" | "es-SV" | "es-GT" | "es-HN" | "es-MX" | "es-NI" | "es-PA" | "es-PY" | "es-PE" | "es-PR" | "es-ES" | "es-US" | "es-UY" | "es-VE" | "sv-SE" | "th-TH" | "tr-TR" | "uk-UA" | "vi-VN";
         /**
          * account settings object
-         * @description Account-level settings for the budgeting account associated with the authorized API token.
+         * @description Account-level settings for the budget account associated with the authorized API token.
          */
         accountSettingsObject: {
             /** @description Primary currency for the account. */
             primary_currency: components["schemas"]["currencyEnum"];
             /** @description Currencies available when creating or editing transactions, balances, and other amounts in the Lunch Money app. */
             supported_currencies: components["schemas"]["currencyEnum"][];
-            /** @description Display name of the budgeting account in the Lunch Money app. */
+            /** @description Display name of the budget account in the Lunch Money app. */
             display_name: string | null;
             /**
              * @description Locale used for formatting numbers and currency amounts in the Lunch Money app (for example, `en-US`). See [Supported Locales](https://lunchmoney.dev/v2/locales) for accepted values. Date presentation is configured separately through [GET /me/user/settings](#tag/me/GET/me/user/settings) and [PUT /me/user/settings](#tag/me/PUT/me/user/settings). When no locale is explicitly stored for the account, the effective locale is derived from the `default_locale` associated with `primary_currency` in the currencies table (for example, `usd` → `en-US`, `cad` → `en-CA`, `gbp` → `en-GB`).
@@ -2776,7 +2699,7 @@ export interface components {
              */
             locale: components["schemas"]["localeEnum"];
             /**
-             * @description If `true`, category rules are created automatically when categorizing transactions.
+             * @description If `true`, category rules are created automatically when categorizing transactions. This setting is applied by the Lunch Money apps. Updating a transaction's category through the API does not create a rule.
              * @default true
              */
             auto_create_category_rules: boolean;
@@ -2797,7 +2720,7 @@ export interface components {
             primary_currency?: components["schemas"]["currencyEnum"];
             /** @description If set, replaces the list of supported currencies for the account. */
             supported_currencies?: components["schemas"]["currencyEnum"][];
-            /** @description If set, updates the display name of the budgeting account. */
+            /** @description If set, updates the display name of the budget account. */
             display_name?: string | null;
             /**
              * @description If set, updates the locale used for formatting numbers and currency amounts in the Lunch Money app. See [Supported Locales](https://lunchmoney.dev/v2/locales) for accepted values. Date presentation is configured separately through [GET /me/user/settings](#tag/me/GET/me/user/settings) and [PUT /me/user/settings](#tag/me/PUT/me/user/settings).
@@ -2813,11 +2736,11 @@ export interface components {
         };
         /**
          * user account settings object
-         * @description Settings specific to the authorized user within the current budgeting account.
+         * @description Settings specific to the authorized user within the current budget account.
          */
         userAccountSettingsObject: {
             /**
-             * @description If `true`, transactions are marked as reviewed when their date, category, payee, amount, account, or notes are changed.
+             * @description If `true`, transactions are marked as reviewed when their date, category, payee, amount, account, or notes are changed. This setting is applied by the Lunch Money apps. It is not applied to changes made through the API.
              * @default true
              */
             auto_review_transaction_on_update: boolean;
@@ -2826,16 +2749,16 @@ export interface components {
              * @default true
              */
             auto_review_transaction_on_creation: boolean;
-            /** @description Manual account selected by default when the user creates a manual transaction in the current budgeting account. Must identify a manual account returned by [GET /manual_accounts](#tag/manual_accounts/GET/manual_accounts) for the current budgeting account. Set to `null` to clear the selection. */
+            /** @description Manual account selected by default when the user creates a manual transaction in the current budget account. Must identify a manual account returned by [GET /manual_accounts](#tag/manual_accounts/GET/manual_accounts) for the current budget account. Set to `null` to clear the selection. */
             default_manual_account_id: number | null;
         };
-        /** @description Request body for updating settings specific to the authorized user within the current budgeting account. Include at least one property to update. */
+        /** @description Request body for updating settings specific to the authorized user within the current budget account. Include at least one property to update. */
         updateUserAccountSettingsRequestObject: {
             /** @description If set, updates whether transactions are marked as reviewed when their date, category, payee, amount, account, or notes are changed. */
             auto_review_transaction_on_update?: boolean;
             /** @description If set, updates whether new manual transactions start as reviewed or unreviewed. */
             auto_review_transaction_on_creation?: boolean;
-            /** @description If set, updates the manual account selected by default when the user creates a manual transaction in the current budgeting account. Must identify a manual account returned by [GET /manual_accounts](#tag/manual_accounts/GET/manual_accounts) for the current budgeting account. Set to `null` to clear the selection. */
+            /** @description If set, updates the manual account selected by default when the user creates a manual transaction in the current budget account. Must identify a manual account returned by [GET /manual_accounts](#tag/manual_accounts/GET/manual_accounts) for the current budget account. Set to `null` to clear the selection. */
             default_manual_account_id?: number | null;
         };
         /**
@@ -2946,6 +2869,21 @@ export interface components {
         summaryCategoryObject: {
             /** @description ID of the category associated with the totals. */
             category_id: number;
+            /** @description Whether this is an income category or a subcategory of an income group. Income rollover uses the account-wide `budget_rollover_left_to_budget` setting, so `rollover_option` and `totals.rollover_balance` are omitted when this is `true`. */
+            is_income: boolean;
+            /** @description Whether this category has Exclude from Budgets enabled. Categories for which this is `true` are shown only when [`include_exclude_from_budgets`](#tag/summary/GET/summary) is `true`, and their `rollover_option` and `totals.rollover_balance` are omitted. */
+            exclude_from_budget: boolean;
+            /** @description Whether this category is a category group. */
+            is_group: boolean;
+            /** @description For a subcategory, the ID of its [category group](#tag/categories). This is `null` for a category group and for a category that is not in a group. */
+            group_id: number | null;
+            /** @description How a category group is budgeted. `true` means the group is budgeted as a group (the default). `false` means it is budgeted through its subcategories. This is `null` for categories that are not part of a group.<p> This applies to income and expense groups and describes budgeting only when `exclude_from_budget` is `false`. */
+            group_budget_enabled: boolean | null;
+            /**
+             * @description The rollover setting for this category's budget. `same category` carries unspent funds into the category's next budget period. `general pool` adds them to the general rollover pool, returned as `rollover_pool` when `include_rollover_pool` is `true`. `null` means rollover is turned off for this category.<p> For a group budgeted as a group (`group_budget_enabled` is `true`), use the group's value; its subcategories omit this property. For a group budgeted through its subcategories (`group_budget_enabled` is `false`), use each subcategory's value; the group omits this property.<p> This property is also omitted for income categories, whose rollover uses `budget_rollover_left_to_budget` from [GET /budgets/settings](#tag/budgets/GET/budgets/settings), and for categories with `exclude_from_budget` set to `true`.<p> For an aligned response covering a single budget period, `totals.rollover_balance` describes any same-category rollover balance carried into the period.
+             * @enum {string|null}
+             */
+            rollover_option?: "same category" | "general pool" | null;
             totals: components["schemas"]["summaryCategoryTotalsObject"];
             /** @description A list of objects describing the budget activity for each period within the range. This property is only present when `include_occurrences` is true.<p> For aligned ranges, there is one occurrence for each budget period in the range; for non-aligned, only periods fully contained in the range are included.<p> If `include_past_budget_dates` is also `true`, the three budget periods prior to the range are also included. */
             occurrences?: components["schemas"]["summaryCategoryOccurrenceObject"][];
@@ -2972,10 +2910,32 @@ export interface components {
             other_activity: number;
             /** @description Total recurring activity, in the user's default currency, for the category within the given date range.<br> The total activity for the category is the sum of this and the other_activity. */
             recurring_activity: number;
-            /** @description Total budgeted amount, in the user's default currency, for the category within the given date range or null if the category is not budgeted. This property will not be present in a non-aligned response. */
+            /** @description Total budgeted amount, in the user's default currency, for the category within the given date range or `null` if the category is not budgeted. This property is omitted from a non-aligned response.<p> For a category group, this is the group's budget when one is set. Otherwise, it is the sum of its subcategories' budgets. When the group has a budget, its subcategories' budgets are not added to it. */
             budgeted?: number | null;
-            /** @description Total amount of funds available, in the user's default currency, for the category within the given date range. This property will not be present in a non-aligned response. */
+            /**
+             * @description Total amount of funds available, in the user's default currency, for the category within the given date range. This property is omitted from a non-aligned response.
+             *
+             *     When rollover applies to a category, `available` is `null` for an aligned range covering several budget periods because the range has no single amount available. Request one budget period to get the amount available at its end.
+             *
+             *     How this value is calculated depends on whether the category belongs to a group and how rollover is configured:
+             *
+             *     - **Category group budgeted as a group:** The group's budget, plus any rolled-over funds, minus activity for the group and all its subcategories.
+             *     - **Subcategory of a group budgeted as a group:** Its own budget (zero when `budgeted` is `null`) minus its own activity. It does not include rolled-over funds and can be negative while the group still has funds; use the group's `available` to see what remains.
+             *     - **Category group budgeted through its subcategories:** The sum of its subcategories' `available` values. For an aligned range covering several budget periods, this is `null` when any subcategory's `available` is `null`.
+             *     - **Category not in a group or subcategory of a group budgeted through its subcategories:** Its budget minus its activity. When `rollover_option` is `same category`, it also includes funds carried from prior periods. For `general pool` rollover and for income categories, carried funds are returned in `rollover_pool` instead of `available`.
+             */
             available?: number | null;
+            /**
+             * @description The amount, in the user's default currency, that this category carries into the budget period covered by the request. `available` equals this value plus `budgeted` (treat `null` as zero) minus the category's activity for the request. This property is returned only for an aligned response that covers a single budget period.
+             *
+             *     Whether this property is returned, and what it includes, depends on the category's grouping and rollover settings:
+             *
+             *     - **Category group budgeted as a group:** When `rollover_option` is `same category`, `rollover_balance` is one balance for the whole group, including all subcategory activity.
+             *     - **Subcategory of a group budgeted as a group:** This property is omitted because the group carries one balance for the whole group.
+             *     - **Category group budgeted through its subcategories:** `rollover_balance` is returned when at least one subcategory uses `same category` rollover. It is the sum of the `totals.rollover_balance` values for those subcategories. The group continues to omit `rollover_option`.
+             *     - **Category not in a group or subcategory of a group budgeted through its subcategories:** `rollover_balance` is present only when `rollover_option` is `same category`. For categories with a `general pool` rollover, see `rollover_pool` for the amount of funds in the pool (requires `include_rollover_pool=true`).
+             */
+            rollover_balance?: number;
             /** @description Total expected recurring activity, in the user's default currency, that has not yet occurred for the category within the given date range. */
             recurring_remaining: number;
             /** @description Total expected recurring activity for the category within the given date range. */
@@ -3181,7 +3141,7 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description Account settings for the current budgeting account */
+            /** @description Account settings for the current budget account */
             200: {
                 headers: {
                     [name: string]: unknown;
@@ -3327,7 +3287,7 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description Settings for the authorized user in the current budgeting account */
+            /** @description Settings for the authorized user in the current budget account */
             200: {
                 headers: {
                     [name: string]: unknown;
@@ -5582,9 +5542,9 @@ export interface operations {
                 include_children?: boolean;
                 /** @description By default, the `files` property is not included in the response. Set to true if you'd like the responses to include a list of objects that describe any files attached to the transactions. */
                 include_files?: boolean;
-                /** @description Sets the maximum number of transactions to return. If more match the filter criteria, the response will include a `has_more` attribute set to `true`. See [Pagination](https://lunchmoney.dev/v2/pagination) */
+                /** @description Sets the maximum number of transactions to return. Defaults to `1000`. When more transactions match, `has_more` is `true`. See [Pagination](https://lunchmoney.dev/pagination) */
                 limit?: number;
-                /** @description Sets the offset for the records returned. This is typically set automatically in the header. See [Pagination](https://lunchmoney.dev/v2/pagination) */
+                /** @description Sets the number of matching transactions to skip before returning results. Increase this query parameter for each page. See [Pagination](https://lunchmoney.dev/pagination) */
                 offset?: number;
             };
             header?: never;
@@ -5593,7 +5553,7 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description Returns an array of transactions. <br><br>The `has_more` property is set to `true` if more transactions are available. See [Pagination](https://lunchmoney.dev/v2/pagination) */
+            /** @description Returns an array of transactions. <br><br>The `has_more` property is set to `true` if more transactions are available. See [Pagination](https://lunchmoney.dev/pagination) */
             200: {
                 headers: {
                     [name: string]: unknown;
