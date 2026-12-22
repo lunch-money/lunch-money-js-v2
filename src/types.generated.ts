@@ -13,15 +13,7 @@ export interface paths {
         };
         /**
          * Get current user
-         * @description Get details about the user associated with the supplied authorization
-         *     token.<p> Use [/me/user/settings](#tag/me/GET/me/user/settings) for
-         *     user-wide preferences,
-         *     [/me/account/settings](#tag/me/GET/me/account/settings) for account-wide
-         *     preferences, and
-         *     [/me/user/account/settings](#tag/me/GET/me/user/account/settings) for
-         *     preferences specific to the current user and budget account.
-         *     Properties such as `primary_currency` and `budget_name` remain on this
-         *     response for backwards compatibility.
+         * @description Get details about the user associated with the supplied authorization token.<p> Use [/me/user/settings](#tag/me/GET/me/user/settings) for user-wide preferences, [/me/account/settings](#tag/me/GET/me/account/settings) for account-wide preferences, and [/me/user/account/settings](#tag/me/GET/me/user/account/settings) for preferences specific to the current user and budget account. Properties such as `primary_currency` and `budget_name` remain on this response for backwards compatibility.
          */
         get: operations["getMe"];
         put?: never;
@@ -46,11 +38,7 @@ export interface paths {
         get: operations["getAccountSettings"];
         /**
          * Update account settings
-         * @description Updates account-level settings for the budget account
-         *     associated with the authorized API token. Submit the full response from
-         *     `GET /me/account/settings` with one or more properties changed, or
-         *     provide only the properties to update. The request body must include at
-         *     least one property.
+         * @description Updates account-level settings for the budget account associated with the authorized API token. Submit the full response from `GET /me/account/settings` with one or more properties changed, or provide only the properties to update. The request body must include at least one property.
          */
         put: operations["updateAccountSettings"];
         post?: never;
@@ -74,14 +62,7 @@ export interface paths {
         get: operations["getUserSettings"];
         /**
          * Update user settings
-         * @description Updates user-level display and formatting preferences for the user
-         *     associated with the authorized API token. Submit the full response from
-         *     `GET /me/user/settings` with one or more properties changed, or provide
-         *     only the properties to update. The request body must include at least
-         *     one property.<p> Updating
-         *     `show_debits_as_negative` affects display in the Lunch Money app only.
-         *     Amount fields in API responses always use positive values for debits and
-         *     negative values for credits.
+         * @description Updates user-level display and formatting preferences for the user associated with the authorized API token. Submit the full response from `GET /me/user/settings` with one or more properties changed, or provide only the properties to update. The request body must include at least one property.<p> Updating `show_debits_as_negative` affects display in the Lunch Money app only. Amount fields in API responses always use positive values for debits and negative values for credits.
          */
         put: operations["updateUserSettings"];
         post?: never;
@@ -105,11 +86,7 @@ export interface paths {
         get: operations["getUserAccountSettings"];
         /**
          * Update user account settings
-         * @description Updates settings specific to the authorized user within the current
-         *     budget account. Submit the full response from
-         *     `GET /me/user/account/settings` with one or more properties changed, or
-         *     provide only the properties to update. The request body must include at
-         *     least one property.
+         * @description Updates settings specific to the authorized user within the current budget account. Submit the full response from `GET /me/user/account/settings` with one or more properties changed, or provide only the properties to update. The request body must include at least one property.
          */
         put: operations["updateUserAccountSettings"];
         post?: never;
@@ -154,7 +131,7 @@ export interface paths {
         put?: never;
         /**
          * Create a new category or category group
-         * @description Creates a new category with the given name.<br> If the `is_group` attribute is set to true, a category group is created. In this case, the `children` attribute may be set to an array of category IDs to add to the newly created category group.
+         * @description Creates a new category with the given name.<br> If `is_group` is `true`, creates a category group; use `children` to add categories to it. OAuth clients that set `children` may also need `categories:update`; see the `children` property for the exact requirement.
          */
         post: operations["createCategory"];
         delete?: never;
@@ -182,12 +159,14 @@ export interface paths {
          *     It is also possible to provide only the properties to be updated in the request body, as long as the request includes at least one of the properties that is not listed above. For example, a request body that contains only a `name` property is valid.<br><br>
          *     It is not possible to use this API to convert a category to a category group, or vice versa, so while submitting a request body with the `is_group` property is tolerated, it will result in an error response if the value is changed.<br><br>
          *     It is possible to modify the children of an existing category group with this API by setting the `children` attribute. If this is set, it will replace the existing children with the newly specified children. If the intention is to add or remove a single category, it is more straightforward to update the child category by specifying the new `group_id` attribute. If the goal is to add multiple new children or remove multiple existing children, it is recommended to first call the `GET /categories/{id}` endpoint to get the existing children and then modify the list as desired.<br><br>
+         *     String values in `children` name categories that do not exist yet and are created as part of this request. OAuth clients that include one or more strings in `children` must have both `categories:update` and `categories:create`; otherwise the request returns a `403` `insufficient_scope` error.
          */
         put: operations["updateCategory"];
         post?: never;
         /**
          * Delete a category or category group
-         * @description Attempts to delete the single category or category group specified on the path. By default, this will only work if there are no dependencies, such as existing budgets for the category, categorized transactions, child categories for a category group, categorized recurring items, etc. If there are dependents, this endpoint will return an object that describes the number and type of existing dependencies.
+         * @description Attempts to delete the single category or category group specified on the path. By default, this will only work if there are no dependencies, such as existing budgets for the category, categorized transactions, child categories for a category group, categorized recurring items, etc. If there are dependents, this endpoint will return an object that describes the number and type of existing dependencies.<br><br>
+         *     Set `force` to `true` to delete the category anyway.
          */
         delete: operations["deleteCategory"];
         options?: never;
@@ -204,15 +183,13 @@ export interface paths {
         };
         /**
          * Get all supported cryptocurrencies
-         * @description Retrieve the list of cryptocurrencies currently supported for manual tracking.<p>
-         *     When creating a new manual crypto balance via `POST /crypto/manual`, the `symbol` you specify must match the `symbol` of one of the entries returned by this endpoint.
+         * @description Retrieve the list of cryptocurrencies currently supported for manual tracking.<p> When creating a new manual crypto balance via `POST /crypto/manual`, the `symbol` you specify must match the `symbol` of one of the entries returned by this endpoint.
          */
         get: operations["getAllCryptocurrencies"];
         put?: never;
         /**
          * Add a new supported cryptocurrency
-         * @description Adds a new cryptocurrency to the supported manual-crypto list.<br><br>
-         *     Lunch Money uses [CoinGecko](https://www.coingecko.com/us/coins/ethereum) to convert crypto balances to the user's primary currency. Users add a new supported cryptocurrency by submitting a CoinGecko coin-page URL. The server validates the URL, extracts the id from `/coins/{id}`, checks for an existing supported `coingecko_id`, validates the id against CoinGecko, then confirms the resolved symbol is not already supported before creating the new entry.
+         * @description Adds a new cryptocurrency to the supported manual-crypto list.<br><br> Lunch Money uses [CoinGecko](https://www.coingecko.com/us/coins/ethereum) to convert crypto balances to the user's primary currency. Users add a new supported cryptocurrency by submitting a CoinGecko coin-page URL. The server validates the URL, extracts the id from `/coins/{id}`, checks for an existing supported `coingecko_id`, validates the id against CoinGecko, then confirms the resolved symbol is not already supported before creating the new entry.
          */
         post: operations["createCryptocurrency"];
         delete?: never;
@@ -236,8 +213,7 @@ export interface paths {
         put?: never;
         /**
          * Create a manual crypto balance
-         * @description Create a manually managed crypto asset.<br><br>
-         *     If `display_name` is `null`, clients may derive one from `institution_name` + `name`.
+         * @description Create a manually managed crypto asset.<br><br> If `display_name` is `null`, clients may derive one from `institution_name` + `name`.
          */
         post: operations["createCryptoManual"];
         delete?: never;
@@ -260,14 +236,13 @@ export interface paths {
         get: operations["getCryptoManualById"];
         /**
          * Update a manual crypto balance
-         * @description Modify a manually managed crypto balance.<br><br>
-         *     You may submit the response from `GET /crypto/manual/{id}` as the request body. System-defined properties are accepted according to the `x-updatable` metadata in the update schema.
+         * @description Modify a manually managed crypto balance.<br><br> You may submit the response from `GET /crypto/manual/{id}` as the request body. System-defined properties are accepted according to the `x-updatable` metadata in the update schema.
          */
         put: operations["updateCryptoManual"];
         post?: never;
         /**
          * Delete a manual crypto balance
-         * @description Delete a single manually managed crypto asset by ID.<p> If this crypto asset has a balance history, and you do not explicitly set the query parameter`keep_history`, a 422 response will be returned requesting you to explicitly set `keep_history` to `true` or `false`.
+         * @description Delete a single manually managed crypto asset by ID.<p> If this crypto asset has a balance history, and you do not explicitly set the query parameter `keep_history`, a 422 response will be returned requesting you to explicitly set `keep_history` to `true` or `false`. Setting `keep_history` to `false` deletes the associated balance history.
          */
         delete: operations["deleteCryptoManual"];
         options?: never;
@@ -364,17 +339,7 @@ export interface paths {
         };
         /**
          * Get balance history
-         * @description Retrieve monthly balance history for all account sources.<br><br>
-         *     Balance history is monthly. Each entry represents the account balance at or around the end of the specified month. System-generated entries are generally captured near the boundary between months.<br><br>
-         *     Query with optional `start_month` and `end_month` in YYYY-MM format. The range is inclusive. If either parameter is provided, both are required. `start_month` must not be in the future. `end_month` may not be earlier than `start_month` and must not be in the future. Values must be valid calendar months in exact YYYY-MM format. A full date such as `2026-06-01` is invalid. If neither is provided, all available balance history is returned, including an ephemeral `current` entry for the current month when applicable.<br><br>
-         *     The response groups entries by source account. Each item in `balance_history` contains a `source` object plus a `balances` array. Within a requested range (or across all history when no range is provided), the array includes only months that have data — months with no data are omitted. A `current` entry is also included when the requested range includes the current month.<br><br>
-         *     Each balance entry has a `type`:<br>
-         *     - `historical`: stored snapshot of a past month for an active or deleted account. Includes an `id` that can be used with balance history entry endpoints<br>
-         *     - `current`: snapshot based on the account's current balances. It is ephemeral and may change between requests. To inspect the underlying account, use the type-specific source id for the `source.type` values:<br>
-         *     &nbsp;&nbsp;&nbsp;&nbsp;- `manual`: `source.manual_account_id` with [GET /manual_accounts/{id}](#tag/manual-accounts/GET/manual_accounts/{id})<br>
-         *     &nbsp;&nbsp;&nbsp;&nbsp;- `plaid`: `source.plaid_account_id` with [GET /plaid_accounts/{id}](#tag/plaid-accounts/GET/plaid_accounts/{id})<br>
-         *     &nbsp;&nbsp;&nbsp;&nbsp;- `crypto_manual`: `source.crypto_manual_id` with [GET /crypto/manual/{id}](#tag/crypto-manual/GET/crypto/manual/{id})<br>
-         *     &nbsp;&nbsp;&nbsp;&nbsp;- `crypto_synced`: `source.crypto_synced_id` and `source.symbol` with [GET /crypto/synced/{id}/{symbol}](#tag/crypto-synced/GET/crypto/synced/{id}/{symbol})
+         * @description Retrieve monthly balance history for all account sources.<br><br> Balance history is monthly. Each entry represents the account balance at or around the end of the specified month. System-generated entries are generally captured near the boundary between months.<br><br> Query with optional `start_month` and `end_month` in YYYY-MM format. The range is inclusive. If either parameter is provided, both are required. `start_month` must not be in the future. `end_month` may not be earlier than `start_month` and must not be in the future. Values must be valid calendar months in exact YYYY-MM format. A full date such as `2026-06-01` is invalid. If neither is provided, all available balance history is returned, including an ephemeral `current` entry for the current month when applicable.<br><br> The response groups entries by source account. Each item in `balance_history` contains a `source` object plus a `balances` array. Within a requested range (or across all history when no range is provided), the array includes only months that have data — months with no data are omitted. A `current` entry is also included when the requested range includes the current month.<br><br> Each balance entry has a `type`:<br> - `historical`: stored snapshot of a past month for an active or deleted account. Includes an `id` that can be used with balance history entry endpoints<br> - `current`: snapshot based on the account's current balances. It is ephemeral and may change between requests. To inspect the underlying account, use the type-specific source id for the `source.type` values:<br> &nbsp;&nbsp;&nbsp;&nbsp;- `manual`: `source.manual_account_id` with [GET /manual_accounts/{id}](#tag/manual-accounts/GET/manual_accounts/{id}) <br> &nbsp;&nbsp;&nbsp;&nbsp;- `plaid`: `source.plaid_account_id` with [GET /plaid_accounts/{id}](#tag/plaid-accounts/GET/plaid_accounts/{id}) <br> &nbsp;&nbsp;&nbsp;&nbsp;- `crypto_manual`: `source.crypto_manual_id` with [GET /crypto/manual/{id}](#tag/crypto-manual/GET/crypto/manual/{id}) <br> &nbsp;&nbsp;&nbsp;&nbsp;- `crypto_synced`: `source.crypto_synced_id` and `source.symbol` with [GET /crypto/synced/{id}/{symbol}](#tag/crypto-synced/GET/crypto/synced/{id}/{symbol})
          */
         get: operations["getBalanceHistory"];
         put?: never;
@@ -394,20 +359,12 @@ export interface paths {
         };
         /**
          * Get balance history for an account
-         * @description Retrieve monthly balance history for one manual, Plaid, manual crypto, or deleted account. For synced crypto symbol streams, use [GET /balance_history/crypto_synced/{account_id}/{symbol}](#tag/balance-history/GET/balance_history/crypto_synced/{account_id}/{symbol}).<br><br>
-         *     The `account_type` path parameter identifies the account family (`manual`, `plaid`, `crypto_manual`, or `deleted`) and `account_id` identifies the account within that family.<br><br>
-         *     `start_month`, `end_month`, and current-month entries behave as described in [GET /balance_history](#tag/balance-history/GET/balance_history).
+         * @description Retrieve monthly balance history for one manual, Plaid, manual crypto, or deleted account. For synced crypto symbol streams, use [GET /balance_history/crypto_synced/{account_id}/{symbol}](#tag/balance-history/GET/balance_history/crypto_synced/{account_id}/{symbol}). <br><br> The `account_type` path parameter identifies the account family (`manual`, `plaid`, `crypto_manual`, or `deleted`) and `account_id` identifies the account within that family. <br><br> `start_month`, `end_month`, and current-month entries behave as described in [GET /balance_history](#tag/balance-history/GET/balance_history).
          */
         get: operations["getBalanceHistoryForAccount"];
         /**
          * Upsert balance history for an account
-         * @description Upsert one or more historical balance entries for a single manual, Plaid, manual crypto, or deleted account. For synced crypto symbol streams, use [PUT /balance_history/crypto_synced/{account_id}/{symbol}](#tag/balance-history/PUT/balance_history/crypto_synced/{account_id}/{symbol}).<br><br>
-         *     The `account_type` path parameter identifies the account family (`manual`, `plaid`, `crypto_manual`, or `deleted`) and `account_id` identifies the account within that family.<br><br>
-         *     Submit one or more entries in the `balances` array. Each entry must specify a `month` (YYYY-MM) and `balance` value. `month` must be a past calendar month. The current month cannot be written through this endpoint.<br><br>
-         *     `currency` may be provided for any balance entry. If omitted, it defaults to the account currency for manual/Plaid accounts, or the user's primary currency for crypto/deleted accounts.<br><br>
-         *     `symbol` may be set for `crypto_manual` (optional) and `deleted` (tolerated) accounts. Do not provide it for `manual` or `plaid` accounts.<br><br>
-         *     `crypto_balance` may be provided for `crypto_manual` and `deleted` accounts. It is invalid for `manual` or `plaid` accounts.<br><br>
-         *     The response contains only the `type: historical` balance entries that were submitted in this request.
+         * @description Upsert one or more historical balance entries for a single manual, Plaid, manual crypto, or deleted account. For synced crypto symbol streams, use [PUT /balance_history/crypto_synced/{account_id}/{symbol}](#tag/balance-history/PUT/balance_history/crypto_synced/{account_id}/{symbol}). <br><br> The `account_type` path parameter identifies the account family (`manual`, `plaid`, `crypto_manual`, or `deleted`) and `account_id` identifies the account within that family. <br><br> Submit one or more entries in the `balances` array. Each entry must specify a `month` (YYYY-MM) and `balance` value. `month` must be a past calendar month. The current month cannot be written through this endpoint. <br><br> `currency` may be provided for any balance entry. If omitted, it defaults to the account currency for manual/Plaid accounts, or the user's primary currency for crypto/deleted accounts. <br><br> `symbol` may be set for `crypto_manual` (optional) and `deleted` (tolerated) accounts. Do not provide it for `manual` or `plaid` accounts. <br><br> `crypto_balance` may be provided for `crypto_manual` and `deleted` accounts. It is invalid for `manual` or `plaid` accounts. <br><br> The response contains only the `type: historical` balance entries that were submitted in this request.
          */
         put: operations["upsertBalanceHistoryForAccount"];
         post?: never;
@@ -430,27 +387,18 @@ export interface paths {
         };
         /**
          * Get balance history for a synced crypto symbol
-         * @description Retrieve monthly balance history for a single synced crypto symbol stream.<br><br>
-         *     The path selects one balance stream with a synced crypto account id and `symbol`.<br><br>
-         *     `start_month`, `end_month`, and current-month entries behave as described in [GET /balance_history](#tag/balance-history/GET/balance_history).
+         * @description Retrieve monthly balance history for a single synced crypto symbol stream.<br><br> The path selects one balance stream with a synced crypto account id and `symbol`.<br><br> `start_month`, `end_month`, and current-month entries behave as described in [GET /balance_history](#tag/balance-history/GET/balance_history).
          */
         get: operations["getBalanceHistoryForCryptoSynced"];
         /**
          * Upsert balance history for a synced crypto symbol
-         * @description Upsert one or more historical balance entries for a single synced crypto symbol stream.<br><br>
-         *     The path identifies both the synced crypto account and the symbol being updated.<br><br>
-         *     Submit one or more entries in the `balances` array. Each entry must specify a `month` (YYYY-MM) and `balance` value. `month` must be a past calendar month. The current month cannot be written through this endpoint.<br><br>
-         *     The request body may include an optional `symbol` on each balance entry. If provided, it must match the `symbol` path parameter. Omit `symbol` to use the path value.<br><br>
-         *     `currency` may be provided for any balance entry. If omitted, it defaults to the user's primary currency for synced crypto balances.<br><br>
-         *     `crypto_balance` may be provided for synced crypto balances.<br><br>
-         *     The response contains only the `type: historical` balance entries that were submitted in this request.
+         * @description Upsert one or more historical balance entries for a single synced crypto symbol stream.<br><br> The path identifies both the synced crypto account and the symbol being updated.<br><br> Submit one or more entries in the `balances` array. Each entry must specify a `month` (YYYY-MM) and `balance` value. `month` must be a past calendar month. The current month cannot be written through this endpoint.<br><br> The request body may include an optional `symbol` on each balance entry. If provided, it must match the `symbol` path parameter. Omit `symbol` to use the path value.<br><br> `currency` may be provided for any balance entry. If omitted, it defaults to the user's primary currency for synced crypto balances.<br><br> `crypto_balance` may be provided for synced crypto balances.<br><br> The response contains only the `type: historical` balance entries that were submitted in this request.
          */
         put: operations["upsertBalanceHistoryForCryptoSynced"];
         post?: never;
         /**
          * Delete all balance history for a synced crypto symbol
-         * @description Delete all historical balance entries for a single synced crypto symbol stream.<br><br>
-         *     The path identifies both the synced crypto account and the symbol whose history should be deleted.
+         * @description Delete all historical balance entries for a single synced crypto symbol stream.<br><br> The path identifies both the synced crypto account and the symbol whose history should be deleted.
          */
         delete: operations["deleteBalanceHistoryForCryptoSynced"];
         options?: never;
@@ -488,8 +436,7 @@ export interface paths {
         get?: never;
         /**
          * Update details for a deleted account
-         * @description Update archived metadata for a deleted balance history source.<br><br>
-         *     Pass the `deleted_account_id` from a `source.type: deleted` entry. The update applies to all historical entries associated with that deleted source.
+         * @description Update archived metadata for a deleted balance history source.<br><br> Pass the `deleted_account_id` from a `source.type: deleted` entry. The update applies to all historical entries associated with that deleted source.
          */
         put: operations["updateBalanceHistoryDetails"];
         post?: never;
@@ -545,7 +492,8 @@ export interface paths {
         post?: never;
         /**
          * Delete a manual account
-         * @description Deletes the single manual account with the ID specified on the path. If any transactions exist with the `manual_account_id` property set to this account's ID they will appear with a warning when displayed in the web view.
+         * @description Deletes the single manual account with the ID specified on the path. If any transactions exist with the `manual_account_id` property set to this account's ID they will appear with a warning when displayed in the web view.<br><br>
+         *     Optional query parameters can also delete items associated with this account, and require additional OAuth scopes.
          */
         delete: operations["deleteManualAccount"];
         options?: never;
@@ -634,14 +582,15 @@ export interface paths {
          *     Transactions that have been previously split or grouped may not be modified by this endpoint. Therefore the `is_split_parent`, `split_parent_id`, `is_group_parent`, `group_parent_id`, and `children` properties are also ignored when provided in the request body.<br><br>
          *     Each transaction in the array **must** include an `id` property to identify which transaction to update, along with at least one other property to be updated. For example, a transaction object that contains only an `id` and `category_id` property is valid.<br><br>
          *     The request can include between 1 and 500 transactions to update in a single call.<br><br>
-         *     **Rules and review status.** After the update is saved, any of the account's rules that are set to run on update are evaluated against each updated transaction in the request. A matching rule can change the category, payee, notes, tags or review status, or split or delete the transaction, and its changes are applied after, and can override, the values in your request, including `status`. The response reflects the final state. This endpoint does not create rules, and it does not apply the `auto_review_transaction_on_update` or `auto_create_category_rules` preferences. Omitting `status` leaves it unchanged unless a rule changes it. There is currently no request option to skip or create rules, and this endpoint takes no query parameters.
+         *     **Rules and review status.** After the update is saved, any of the account's rules that are set to run on update are evaluated against each updated transaction in the request. A matching rule can change the category, payee, notes, tags or review status, or split or delete the transaction, and its changes are applied after, and can override, the values in your request, including `status`. The response reflects the final state. This endpoint does not create rules, and it does not apply the `auto_review_transaction_on_update` or `auto_create_category_rules` preferences. Omitting `status` leaves it unchanged unless a rule changes it. There is currently no request option to skip or create rules, and this endpoint takes no query parameters.<br><br> For OAuth clients, returned transactions include the `files` property only when the client has the `transaction_attachments:read` scope.
          */
         put: operations["updateTransactions"];
         /**
          * Insert one or more transactions.
          * @description Use this endpoint to add transactions to a budget.<p>
          *     The request body for this endpoint must include a list of transactions with at least one transaction and not more than 500 transactions to insert.<p>
-         *     The successful request to this endpoint will return a response body which will include two arrays:<br>  - `transactions`: A list of transactions that were successfully inserted.<br> - `skipped_duplicates`: A list of transactions that were duplicates of existing transactions and were not inserted.
+         *     The successful request to this endpoint will return a response body which will include two arrays:<br> - `transactions`: A list of transactions that were successfully inserted.<br> - `skipped_duplicates`: A list of transactions that were duplicates of existing transactions and were not inserted.<p>
+         *     For OAuth clients, returned transactions include the `files` property only when the client has the `transaction_attachments:read` scope.
          */
         post: operations["createNewTransactions"];
         /**
@@ -670,9 +619,9 @@ export interface paths {
          *
          *     - `plaid_metadata` will either be `null` or contain the metadata for transactions associated with an account that is synced via plaid.
          *     - `custom_metadata` will either be `null` or contain any custom_metadata added to transactions that were inserted or updated via the API.
-         *     - `files` will be a list of objects that describe any attachments to the transaction.
+         *     - `files` is included by default as a list of objects that describe any attachments to the transaction. Set `include_files` to `false` to omit it. An OAuth client needs an additional scope to receive `files`, listed on the `include_files` parameter.
          *
-         *     If `is_group_parent` is true in the returned transaction, the object will also include the `children` property which will contain a list of the  original transactions that make up the transaction group.<br>
+         *     If `is_group_parent` is true in the returned transaction, the object will also include the `children` property which will contain a list of the original transactions that make up the transaction group.<br>
          *     If `is_split_parent` is true in the returned transaction, the object will also include the `children` property which will contain a list of the split transactions.
          */
         get: operations["getTransactionById"];
@@ -682,7 +631,7 @@ export interface paths {
          *     You may submit the response from a `GET /transactions/{id}` as the request body, however only certain properties can be updated using this API. The following system set properties are accepted in the request body but their values will be ignored: `id`, `to_base`, `is_pending`, `created_at`, `updated_at`, `source`, and `plaid_metadata`.<br><br>
          *     Transactions that have been previously split or grouped may not be modified by this endpoint. Therefore the `is_split_parent`, `split_parent_id`, `is_group_parent`, `group_parent_id`, and `children` properties are also ignored when provided in the request body.<br><br>
          *     It is also possible to provide only the properties to be updated in the request body, as long as the request includes at least one of the properties that is not listed above. For example a request body that contains only an `category_id` attribute is valid.<br><br>
-         *     **Rules and review status.** After the update is saved, any of the account's rules that are set to run on update are evaluated against the updated transaction. A matching rule can change the category, payee, notes, tags or review status, or split or delete the transaction, and its changes are applied after, and can override, the values in your request, including `status`. The response reflects the final state. This endpoint does not create rules, and it does not apply the `auto_review_transaction_on_update` or `auto_create_category_rules` preferences. Omitting `status` leaves it unchanged unless a rule changes it. There is currently no request option to skip or create rules. The only query parameter is `update_balance`.
+         *     **Rules and review status.** After the update is saved, any of the account's rules that are set to run on update are evaluated against the updated transaction. A matching rule can change the category, payee, notes, tags or review status, or split or delete the transaction, and its changes are applied after, and can override, the values in your request, including `status`. The response reflects the final state. This endpoint does not create rules, and it does not apply the `auto_review_transaction_on_update` or `auto_create_category_rules` preferences. Omitting `status` leaves it unchanged unless a rule changes it. There is currently no request option to skip or create rules. The only query parameter is `update_balance`.<br><br> For OAuth clients, the returned transaction includes the `files` property only when the client has the `transaction_attachments:read` scope.
          */
         put: operations["updateTransaction"];
         post?: never;
@@ -719,7 +668,8 @@ export interface paths {
          *
          *     To see the details of the original transactions that were used to create a transaction group, use the
          *     `GET /transactions/{id}` endpoint and pass the ID of the grouped transaction. The grouped transactions will
-         *     be included in the `children` property of the transaction returned in the response
+         *     be included in the `children` property of the transaction returned in the response.<br><br>
+         *     For OAuth clients, the returned group and its children include the `files` property only when the client has the `transaction_attachments:read` scope.
          */
         post: operations["groupTransactions"];
         delete?: never;
@@ -761,7 +711,8 @@ export interface paths {
         /**
          * Split a transaction
          * @description Splits an existing transaction into a set of smaller child transactions.<br><br> After a transaction has been split, the original transaction is no longer shown on the transactions page or returned by a `GET /transactions` request. The newly created child transactions are returned instead.
-         *     To see the details of the original parent transaction after it has been split, use the `GET /transactions/{id}` endpoint and pass the value of the `split_parent_id` of one of the children.
+         *     To see the details of the original parent transaction after it has been split, use the `GET /transactions/{id}` endpoint and pass the value of the `split_parent_id` of one of the children.<br><br>
+         *     For OAuth clients, the returned parent and its children include the `files` property only when the client has the `transaction_attachments:read` scope.
          */
         post: operations["splitTransaction"];
         /**
@@ -865,8 +816,9 @@ export interface paths {
         post?: never;
         /**
          * Delete a tag
-         * @description Deletes the tag with the ID specified on the path.<br>
-         *     If transactions or rules exist with the tag, a dependents object is returned and the tag is not deleted. This behavior can be overridden by setting the `force` parameter to `true`.
+         * @description Deletes the tag with the ID specified on the path.<br><br>
+         *     If transactions or rules exist with the tag, a dependents object is returned and the tag is not deleted.<br><br>
+         *     Set `force` to `true` to delete the tag anyway.
          */
         delete: operations["deleteTag"];
         options?: never;
@@ -923,11 +875,7 @@ export interface paths {
         };
         /**
          * Get budget period settings
-         * @description Returns budget period and display settings for the budget
-         *     associated with this API token.<p> These control how budget **periods** are calculated
-         *     (granularity, anchor date, rollover, and related options). For general
-         *     budget preferences such as currency and locale, see
-         *     [/me/account/settings](#tag/me/GET/me/account/settings).
+         * @description Returns budget period and display settings for the budget associated with this API token.<p> These control how budget **periods** are calculated (granularity, anchor date, rollover, and related options). For general budget preferences such as currency and locale, see [/me/account/settings](#tag/me/GET/me/account/settings).
          */
         get: operations["getBudgetSettings"];
         put?: never;
@@ -948,14 +896,9 @@ export interface paths {
         get?: never;
         /**
          * Upsert budget
-         * @description Create or update a budget for a category and period.<p>
-         *     If a budget already exists for the specified `start_date` and `category_id`, the `amount` (and optional `currency` and `notes`) are updated; otherwise a new budget entry is created.<p>
-         *
-         *     Note that `start_date` **must** be a valid budget period start for the account (based on the account's
-         *     budget period settings). If an invalid `start_date` is provided, the request will fail with an error that indicates what the previous and next valid start dates are.<p>
-         *
-         *     Use the [/budgets/settings](#tag/budgets/GET/budgets/settings) endpoint to view the budget period settings for the account.<br>
-         *     To view details for existing budgets, use the [summary](#tag/summary) endpoint.
+         * @description Create or update a budget for a category and period.<p> If a budget already exists for the specified `start_date` and `category_id`, the `amount` (and optional `currency` and `notes`) are updated; otherwise a new budget entry is created.<p>
+         *     Note that `start_date` **must** be a valid budget period start for the account (based on the account's budget period settings). If an invalid `start_date` is provided, the request will fail with an error that indicates what the previous and next valid start dates are.<p>
+         *     Use the [/budgets/settings](#tag/budgets/GET/budgets/settings) endpoint to view the budget period settings for the account.<br> To view details for existing budgets, use the [summary](#tag/summary) endpoint.
          */
         put: operations["upsertBudget"];
         post?: never;
@@ -1140,7 +1083,7 @@ export interface components {
              * @default false
              */
             archived?: boolean;
-            /** @description List of categories to include in the new category group. This field should only be set if `is_group` is also set to true.<br> You may provide existing category objects, existing category IDs, or names for new categories to add to the group. Categories or IDs must already exist and cannot be category groups. Categories that already belong to another group will be moved. If strings are provided, they will be used as names for new categories added to the group. The request will fail if any provided name already exists.<br> You may mix category objects, IDs, and new category names in the same request. */
+            /** @description Categories to include in the new category group. Set only when `is_group` is `true`.<br> You may provide existing category objects, existing category IDs, or names for new categories. IDs and objects must refer to existing categories and cannot refer to category groups. Existing categories are added to the new group; categories that already belong to another group are moved. Each string is used as the name of a new category, and the request fails if that name already exists.<br> You may mix category objects, IDs, and new category names in the same request. Adding or moving an existing category updates it, so OAuth clients that include at least one existing category ID or object in `children` must have both `categories:create` and `categories:update`; without both scopes, the request returns a `403` `insufficient_scope` error. If every child is specified by name, `categories:create` alone is sufficient. */
             children?: (number | string | components["schemas"]["categoryObject"])[];
             /** @description Position of the category on the categories page in the Lunch Money app. For grouped categories, the order is relative to other categories in the same group.<br>While this property can be set via the API, it is usually managed by the user in the Lunch Money app. */
             order?: number | null;
@@ -1170,7 +1113,7 @@ export interface components {
              * @default false
              */
             is_group?: boolean | null;
-            /** @description List of existing category objects, existing category IDs, or names of new categories to add to the category group. This attribute should only be set when modifying an existing category group.<br> Categories or IDs must already exist and must not already belong to a category group. Categories that already belong to another category group will be moved. If strings are specified, they will be used as names for new categories added to the group. The request will fail if any provided name matches an existing category name.<br> You may mix full category objects, IDs, and new category names in the same request. */
+            /** @description List of existing category objects, existing category IDs, or names of new categories to add to the category group. This attribute should only be set when modifying an existing category group.<br> Categories or IDs must already exist and cannot refer to category groups. Categories that already belong to another category group will be moved. If strings are specified, they will be used as names for new categories added to the group. The request will fail if any provided name matches an existing category name.<br> You may mix full category objects, IDs, and new category names in the same request. OAuth clients that include one or more strings in `children` must have both `categories:update` and `categories:create`; otherwise the request returns a `403` `insufficient_scope` error. */
             children?: (number | string | components["schemas"]["categoryObject"])[];
             /** @description Position of the category on the categories page in the Lunch Money app. For categories within a category group, the order is relative to the other categories in the group.<br>While this property can be set via the API, it is generally managed by the user in the Lunch Money app. */
             order?: number | null;
@@ -2054,10 +1997,7 @@ export interface components {
             archived_at: string | null;
         };
         createTagRequestObject: {
-            /**
-             * @description The name of the new tag. Must be between 1 and 100 characters.
-             *     Must not match the name of any existing tags.
-             */
+            /** @description The name of the new tag. Must be between 1 and 100 characters. Must not match the name of any existing tags. */
             name: string;
             /**
              * @description The description of the tag. Must not exceed 200 characters.
@@ -2142,11 +2082,7 @@ export interface components {
              * @description The unique identifier of the associated recurring item that this transaction matched.
              */
             recurring_id: number | null;
-            /**
-             * @description Name of payee set by the user, the financial institution, or by
-             *     a matched recurring item. This will match the value
-             *     displayed in payee field on the transactions page in the Lunch Money app.
-             */
+            /** @description Name of payee set by the user, the financial institution, or by a matched recurring item. This will match the value displayed in payee field on the transactions page in the Lunch Money app. */
             payee: string;
             /** @description Original payee name from the source (financial institution, CSV, etc.). For Plaid transactions, this is the raw name before normalization. For manual/API transactions, this typically matches `payee`. May be null for older transactions. */
             original_name?: string | null;
@@ -2169,16 +2105,12 @@ export interface components {
             external_id: string | null;
             /** @description A list of tag_ids for the tags associated with this transaction. If the transaction has no tags this will be an empty list.<br> Tag details can be obtained by passing the value of this attribute as the `ids` query parameter to the [List Tags](../operations/getTags) API */
             tag_ids: number[];
-            /**
-             * @description Any transaction notes set by the user or by
-             *     a matched recurring item. This will match the value
-             *     displayed in notes field on the transactions page in the Lunch Money app.
-             */
+            /** @description Any transaction notes set by the user or by a matched recurring item. This will match the value displayed in notes field on the transactions page in the Lunch Money app. */
             notes: string | null;
             /**
              * @description Status of the transaction:
              *     - `reviewed`: User has reviewed the transaction, or it was automatically marked as reviewed due to reviewed recurring_item logic
-             *     - `unreviewed`: User has not reviewed the transaction and it does not match any reviewed recurring_items. Note that any transactions  where `is_pending` is true will be returned with a status of unreviewed.
+             *     - `unreviewed`: User has not reviewed the transaction and it does not match any reviewed recurring_items. Note that any transactions where `is_pending` is true will be returned with a status of unreviewed.
              *     - `delete_pending`: The synced account deleted this transaction after it was updated by the user. Requires manual intervention.
              * @enum {string}
              */
@@ -2215,7 +2147,7 @@ export interface components {
             plaid_metadata?: Record<string, never> | null;
             /** @description If requested, the transaction's custom_metadata that was included when the transaction was inserted via the API. This will be a JSON object, but the schema is variable. This is only present when the `include_metadata` query parameter is set to true. */
             custom_metadata?: Record<string, never> | null;
-            /** @description A list of objects that describe any attachments to the transaction. This is only present when the `include_files` query parameter is set to true. */
+            /** @description A list of objects that describe any attachments to the transaction. For OAuth clients, this property is available only with the `transaction_attachments:read` scope. `GET /transactions` and `GET /transactions/{id}` reject a request that asks for `files` without that scope. Write operations that return a transaction omit the property without that scope, so an absent `files` property does not mean the transaction has no attachments. See the operation description for its attachment behavior. */
             files?: components["schemas"]["transactionAttachmentObject"][];
             /**
              * @description Source of the transaction:
@@ -2257,11 +2189,7 @@ export interface components {
              * @description The unique identifier of the associated recurring item that this transaction matched.
              */
             recurring_id: number | null;
-            /**
-             * @description Name of payee set by the user, the financial institution, or by
-             *     a matched recurring item. This will match the value
-             *     displayed in payee field on the transactions page in the Lunch Money app.
-             */
+            /** @description Name of payee set by the user, the financial institution, or by a matched recurring item. This will match the value displayed in payee field on the transactions page in the Lunch Money app. */
             payee: string;
             /** @description Original payee name from the source (financial institution, CSV, etc.). For Plaid transactions, this is the raw name before normalization. For manual/API transactions, this typically matches `payee`. May be null for older transactions. */
             original_name?: string | null;
@@ -2270,11 +2198,7 @@ export interface components {
              * @description Unique identifier of associated category set by the user or by a matched recurring item.<br> Category details can be obtained by passing the value of this property to the [Get A Single Category](../operations/getCategoryById) API
              */
             category_id: number | null;
-            /**
-             * @description Any transaction notes set by the user or by
-             *     a matched recurring item. This will match the value
-             *     displayed in notes field on the transactions page in the Lunch Money app.
-             */
+            /** @description Any transaction notes set by the user or by a matched recurring item. This will match the value displayed in notes field on the transactions page in the Lunch Money app. */
             notes: string | null;
             /**
              * @description Status of the transaction.  Will be one of the following values:
@@ -2339,7 +2263,7 @@ export interface components {
             plaid_metadata?: Record<string, never> | null;
             /** @description If requested, the transaction's custom_metadata that was included when the transaction was inserted via the API. This will be a JSON object, but the schema is variable. */
             custom_metadata?: Record<string, never> | null;
-            /** @description A list of objects that describe any attachments to the transaction */
+            /** @description A list of objects that describe any attachments to the transaction. For OAuth clients, this property is available only with the `transaction_attachments:read` scope. `GET /transactions` and `GET /transactions/{id}` reject a request that asks for `files` without that scope. Write operations that return a transaction omit the property without that scope, so an absent `files` property does not mean the transaction has no attachments. See the operation description for its attachment behavior. */
             files?: components["schemas"]["transactionAttachmentObject"][];
         };
         insertTransactionObject: {
@@ -2361,11 +2285,7 @@ export interface components {
              * @description The ID of the category associated with the transaction. If set, the category ID must exist for the user's account and it cannot be a category group.
              */
             category_id?: number | null;
-            /**
-             * @description Any transaction notes set by the user or by
-             *     a matched recurring item. This will match the value
-             *     displayed in notes field on the transactions page in the Lunch Money app.
-             */
+            /** @description Any transaction notes set by the user or by a matched recurring item. This will match the value displayed in notes field on the transactions page in the Lunch Money app. */
             notes?: string | null;
             /**
              * Format: int32
@@ -3090,6 +3010,30 @@ export interface components {
                 "application/json": components["schemas"]["errorResponseObject"];
             };
         };
+        /** @description Forbidden. The OAuth access token is missing one or more scopes required for this request. The `WWW-Authenticate` header lists every scope the request requires, including any the client already has. */
+        insufficientScope: {
+            headers: {
+                /**
+                 * @description Bearer challenge identifying the error as `insufficient_scope` and listing every scope required for the request as made. When several scopes are required, they appear in one challenge, space-separated.
+                 * @example Bearer error="insufficient_scope", scope="transactions:read transaction_attachments:read"
+                 */
+                "WWW-Authenticate"?: string;
+                [name: string]: unknown;
+            };
+            content: {
+                /**
+                 * @example {
+                 *       "message": "Forbidden",
+                 *       "errors": [
+                 *         {
+                 *           "errMsg": "Required OAuth scope: transactions:read transaction_attachments:read"
+                 *         }
+                 *       ]
+                 *     }
+                 */
+                "application/json": components["schemas"]["errorResponseObject"];
+            };
+        };
     };
     parameters: never;
     requestBodies: never;
@@ -3482,6 +3426,7 @@ export interface operations {
                 };
             };
             401: components["responses"]["unauthorizedToken"];
+            403: components["responses"]["insufficientScope"];
             429: components["responses"]["rateLimited"];
             500: components["responses"]["serverError"];
         };
@@ -3601,6 +3546,7 @@ export interface operations {
                 };
             };
             401: components["responses"]["unauthorizedToken"];
+            403: components["responses"]["insufficientScope"];
             /** @description Not Found */
             404: {
                 headers: {
@@ -3627,7 +3573,12 @@ export interface operations {
     deleteCategory: {
         parameters: {
             query?: {
-                /** @description Set to `true` to force deletion even if there are dependencies */
+                /**
+                 * @description Set to `true` to delete the category even when other data still references it. Without it, a category that has references is not deleted, and the response describes what is referencing it.<br><br>
+                 *     A forced delete also deletes any budgets set for the category. Transactions, recurring items and child categories are not deleted. They keep their details and simply lose the category, becoming uncategorized or, for child categories, ungrouped.<br><br>
+                 *     Rules need more attention after a forced delete. A rule that referenced the category loses that reference, so a rule that only set this category, or only matched on it, is disabled. A rule that did other things as well keeps running without the category part. Where the category was a matching condition, that means the rule now applies to more transactions than it did before, so review any rules that used the category after deleting it.<br><br>
+                 *     OAuth clients must have `categories:delete`, `transactions:update`, `budgets:delete`, and `categories:update`; otherwise the request returns a `403` `insufficient_scope` error.
+                 */
                 force?: boolean;
             };
             header?: never;
@@ -3647,6 +3598,7 @@ export interface operations {
                 content?: never;
             };
             401: components["responses"]["unauthorizedToken"];
+            403: components["responses"]["insufficientScope"];
             /** @description Not Found */
             404: {
                 headers: {
@@ -4041,7 +3993,11 @@ export interface operations {
     deleteCryptoManual: {
         parameters: {
             query?: {
-                /** @description Explicitly set to `true` to preserve balance history, or `false` to remove associated history during deletion. This must be set if the account has a balance history. */
+                /**
+                 * @description Explicitly set to `true` to preserve balance history, or `false` to remove associated history during deletion. This must be set if the account has a balance history.<br><br>
+                 *     An omitted or `true` value does not require an additional OAuth scope. OAuth clients that set `keep_history` to `false` must have both `crypto_manual:delete` and `balance_history:delete`; otherwise the request returns a `403` `insufficient_scope` error.<br><br>
+                 *     That `403` is returned before the account is looked up, so a request with `keep_history` set to `false` and without the required scopes returns `403` rather than `404` even when the id does not exist.
+                 */
                 keep_history?: boolean;
             };
             header?: never;
@@ -4061,6 +4017,7 @@ export interface operations {
                 content?: never;
             };
             401: components["responses"]["unauthorizedToken"];
+            403: components["responses"]["insufficientScope"];
             /** @description Not Found */
             404: {
                 headers: {
@@ -5182,9 +5139,9 @@ export interface operations {
     deleteManualAccount: {
         parameters: {
             query?: {
-                /** @description When set to true will also delete any transactions, rules, and recurring items associated with this account. Use this option with caution, it is irreversible! */
+                /** @description When set to `true`, also deletes any transactions and recurring items associated with this account. Rules that referenced the account are unlinked rather than deleted. Use this option with caution, it is irreversible! OAuth clients must have both `manual_accounts:delete` and `transactions:delete`; otherwise the request returns a `403` `insufficient_scope` error. */
                 delete_items?: boolean;
-                /** @description When set to true will delete any balance history associated with this account. */
+                /** @description When set to `true`, deletes any balance history associated with this account. OAuth clients must have both `manual_accounts:delete` and `balance_history:delete`; otherwise the request returns a `403` `insufficient_scope` error. */
                 delete_balance_history?: boolean;
             };
             header?: never;
@@ -5204,6 +5161,7 @@ export interface operations {
                 content?: never;
             };
             401: components["responses"]["unauthorizedToken"];
+            403: components["responses"]["insufficientScope"];
             /** @description Not Found */
             404: {
                 headers: {
@@ -5540,7 +5498,7 @@ export interface operations {
                 include_group_children?: boolean;
                 /** @description By default, the `children` property is not included in the response. Set to true if you'd like the children property to be populated with the transactions that make up a transaction group, or, if the `include_split_parents` query param is also set, the transactions that were split from a parent transaction. */
                 include_children?: boolean;
-                /** @description By default, the `files` property is not included in the response. Set to true if you'd like the responses to include a list of objects that describe any files attached to the transactions. */
+                /** @description By default, the `files` property is not included in the response. Set to true if you'd like the responses to include a list of objects that describe any files attached to the transactions. OAuth clients must have both `transactions:read` and `transaction_attachments:read`; otherwise the request returns a `403` `insufficient_scope` error. */
                 include_files?: boolean;
                 /** @description Sets the maximum number of transactions to return. Defaults to `1000`. When more transactions match, `has_more` is `true`. See [Pagination](https://lunchmoney.dev/pagination) */
                 limit?: number;
@@ -5593,6 +5551,7 @@ export interface operations {
                 };
             };
             401: components["responses"]["unauthorizedToken"];
+            403: components["responses"]["insufficientScope"];
             429: components["responses"]["rateLimited"];
             500: components["responses"]["serverError"];
         };
@@ -5794,7 +5753,10 @@ export interface operations {
     };
     getTransactionById: {
         parameters: {
-            query?: never;
+            query?: {
+                /** @description When `true`, the response includes `files`. OAuth clients must have both `transactions:read` and `transaction_attachments:read`; otherwise the request returns a `403` `insufficient_scope` error. When `false`, `files` is omitted and no additional scope is required. */
+                include_files?: boolean;
+            };
             header?: never;
             path: {
                 /** @description ID of the transaction to retrieve */
@@ -5839,6 +5801,7 @@ export interface operations {
                 };
             };
             401: components["responses"]["unauthorizedToken"];
+            403: components["responses"]["insufficientScope"];
             /** @description Not Found */
             404: {
                 headers: {
@@ -6628,7 +6591,11 @@ export interface operations {
     deleteTag: {
         parameters: {
             query?: {
-                /** @description Set to true to force deletion even if there are dependencies */
+                /**
+                 * @description Set to `true` to delete the tag even when transactions or rules still carry it. Without it, a tag with dependents is not deleted, and the response describes what is carrying it.<br><br>
+                 *     A forced delete removes the tag from any transactions and rules that carried it. Those transactions and rules are not deleted; they simply lose the tag.<br><br>
+                 *     OAuth clients must have both `tags:delete` and `transactions:update`; otherwise the request returns a `403` `insufficient_scope` error.
+                 */
                 force?: boolean;
             };
             header?: never;
@@ -6648,6 +6615,7 @@ export interface operations {
                 content?: never;
             };
             401: components["responses"]["unauthorizedToken"];
+            403: components["responses"]["insufficientScope"];
             /** @description Not Found */
             404: {
                 headers: {
@@ -6985,7 +6953,7 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description Budget period settings for the current budget */
+            /** @description Budget period settings for the current budget account */
             200: {
                 headers: {
                     [name: string]: unknown;

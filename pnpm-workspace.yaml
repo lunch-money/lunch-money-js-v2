@@ -1,4 +1,4 @@
 allowBuilds:
   esbuild: true
 minimumReleaseAgeExclude:
-  - '@lunch-money/v2-api-spec@2.11.3'
+  - '@lunch-money/v2-api-spec@2.11.4'
