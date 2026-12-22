@@ -16,8 +16,8 @@ importers:
         specifier: ^9.39.0
         version: 9.39.0
       '@lunch-money/v2-api-spec':
-        specifier: 2.11.3
-        version: 2.11.3
+        specifier: 2.11.4
+        version: 2.11.4
       '@rollup/plugin-commonjs':
         specifier: ^28.0.6
         version: 28.0.9(rollup@4.52.5)
@@ -290,8 +290,8 @@ packages:
   '@jridgewell/sourcemap-codec@1.5.5':
     resolution: {integrity: sha512-cYQ9310grqxueWbl+WuIUIaiUaDcj7WOq5fVhEljNVgRfOUhY9fy2zTvfoqWsnebh8Sl70VScFbICvJnLKB0Og==}
 
-  '@lunch-money/v2-api-spec@2.11.3':
-    resolution: {integrity: sha512-jO9e3vVHTQgYcmoeScza7dSkfrR1ZQkR7dvYPxFq1TjPLOLYY/hso0K+T1Pe6s30ZHjEP1TMmDgY6zSY+IHiGQ==}
+  '@lunch-money/v2-api-spec@2.11.4':
+    resolution: {integrity: sha512-4/AdPjq75gcNROJLvYDZ7SbcMNGgi6O0kO8aAJckbe+jg+i0wQsuRiE6br+4Dr0bGs/vk7VYPjYb2penO5dCTA==}
 
   '@nodelib/fs.scandir@2.1.5':
     resolution: {integrity: sha512-vq24Bq3ym5HEQm2NKCr3yXDwjc7vTsEThRDnkp2DK9p1uqLR+DHurm/NOTo0KG7HYHU7eppKZj3MyqYuMBf62g==}
@@ -1255,7 +1255,7 @@ snapshots:
 
   '@jridgewell/sourcemap-codec@1.5.5': {}
 
-  '@lunch-money/v2-api-spec@2.11.3': {}
+  '@lunch-money/v2-api-spec@2.11.4': {}
 
   '@nodelib/fs.scandir@2.1.5':
     dependencies:

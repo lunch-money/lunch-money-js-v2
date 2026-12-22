@@ -212,9 +212,9 @@ class LunchMoneyClient {
                     hasMore: data.has_more || false,
                 };
             },
-            get: async (id) => {
+            get: async (id, params) => {
                 const response = await this.client.GET("/transactions/{id}", {
-                    params: { path: { id } },
+                    params: { path: { id }, query: params },
                 });
                 return this.handleDataResponse(response);
             },

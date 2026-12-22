@@ -99,6 +99,8 @@ export type UpdateCategoryBody =
 	operations["updateCategory"]["requestBody"]["content"]["application/json"];
 export type GetAllTransactionsParams =
 	operations["getAllTransactions"]["parameters"]["query"];
+export type GetTransactionParams =
+	operations["getTransactionById"]["parameters"]["query"];
 export type CreateTransactionsBody =
 	operations["createNewTransactions"]["requestBody"]["content"]["application/json"];
 export type UpdateTransactionBody =

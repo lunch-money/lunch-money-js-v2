@@ -22,6 +22,7 @@ import type {
 	CreateCategoryBody,
 	UpdateCategoryBody,
 	GetAllTransactionsParams,
+	GetTransactionParams,
 	GetAllTransactionsResponse,
 	CreateTransactionsBody,
 	UpdateTransactionBody,
@@ -365,9 +366,12 @@ export class LunchMoneyClient {
 					hasMore: data.has_more || false,
 				};
 			},
-			get: async (id: number): Promise<Transaction> => {
+			get: async (
+				id: number,
+				params?: GetTransactionParams,
+			): Promise<Transaction> => {
 				const response = await this.client.GET("/transactions/{id}", {
-					params: { path: { id } },
+					params: { path: { id }, query: params },
 				});
 				return this.handleDataResponse(response);
 			},

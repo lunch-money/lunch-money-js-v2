@@ -233,6 +233,8 @@ test("new query options are forwarded, including false values", async () => {
 		{ payee: "Updated" },
 		{ update_balance: false },
 	);
+	await client.transactions.get(123, { include_files: true });
+	await client.transactions.get(123, { include_files: false });
 	await client.manualAccounts.delete(123, {
 		delete_items: true,
 		delete_balance_history: false,
@@ -249,6 +251,8 @@ test("new query options are forwarded, including false values", async () => {
 		]),
 		[
 			["PUT", "/v2/transactions/123", { update_balance: "false" }],
+			["GET", "/v2/transactions/123", { include_files: "true" }],
+			["GET", "/v2/transactions/123", { include_files: "false" }],
 			[
 				"DELETE",
 				"/v2/manual_accounts/123",
@@ -271,6 +275,7 @@ test("existing calls omit optional query parameters", async () => {
 			: json({ id: 123 }),
 	);
 	await client.transactions.update(123, { payee: "Updated" });
+	await client.transactions.get(123);
 	await client.manualAccounts.delete(123);
 	await client.recurringItems.get(123);
 	assert.ok(requests.every((r) => new URL(r.url).search === ""));
